@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi" manifest="505.manifest">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>HIEP44 • PS1 EDITION CACHE</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-direction: column;
+      flex-direction: column;
+      -webkit-justify-content: center;
+      justify-content: center;
+      -webkit-align-items: center;
+      align-items: center;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .ps1-wrap {
+      position: relative;
+      width: 720px;
+      height: 515px;
+      background: #090d16 url("ps1.jpg") center center / 100% 100% no-repeat;
+    }
+
+    .oled-lid {
+      position: absolute;
+      left: 28.4%;
+      top: 12.8%;
+      width: 49.4%;
+      height: 69.1%;
+      border-radius: 50%;
+      background: #070d1a;
+      border: 3px solid #1e293b;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-flex-direction: column;
+      flex-direction: column;
+      -webkit-align-items: center;
+      align-items: center;
+      -webkit-justify-content: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 24px;
+      overflow: hidden;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #38bdf8;
+      background: #0c2340;
+      border: 1px solid #0284c7;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+
+    .fw {
+      font-size: 14px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+
+    .payload {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fbbf24;
+      background: #231804;
+      border: 1px solid #b45309;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .status {
+      width: 88%;
+      background: #040812;
+      border: 1px solid #1e3a5f;
+      border-left: 3px solid #38bdf8;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .info-value {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      line-height: 1.35;
+    }
+
+    .info-value.ok {
+      color: #4ade80;
+    }
+
+    .info-value.error {
+      color: #f87171;
+    }
+
+    .foot {
+      margin-top: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="ps1-wrap">
+    <div class="oled-lid">
+      <div class="badge">HIEP44 • OFFLINE CACHE</div>
+      <div class="title">CÀI ĐẶT CACHE</div>
+      <div class="fw">Cache ngoại tuyến FW 5.05</div>
+      <div class="payload">GoldHEN v2.4b19.3</div>
+      <div class="status" id="status-box">
+        <div class="info-value" id="msgs">Đang bắt đầu cài đặt Cache...</div>
+      </div>
+      <div class="foot">hiep44.github.io/test</div>
+    </div>
+  </div>
+
+  <script>
+    try { if (window.gc) window.gc(); } catch (e) { }
+
+    try {
+      history.replaceState(null, null, "index.html");
+      var histlength = history.length;
+      history.go(-histlength);
+    } catch (e) { }
+
+    var msgs = document.getElementById("msgs");
+    var statusBox = document.getElementById("status-box");
+    var lastPct = -1;
+
+    function setMsg(text, cls) {
+      if (!msgs) return;
+      msgs.textContent = text;
+      msgs.className = "info-value" + (cls ? " " + cls : "");
+      if (statusBox) {
+        if (cls === "ok") statusBox.style.borderLeftColor = "#4ade80";
+        else if (cls === "error") statusBox.style.borderLeftColor = "#ef4444";
+      }
+    }
+
+    function DLProgress(e) {
+      if (e && e.total) {
+        var percent = Math.round(e.loaded / e.total * 100);
+        if (percent !== lastPct) {
+          lastPct = percent;
+          setMsg("Đang cài đặt Cache ngoại tuyến: " + percent + "%", "");
+        }
+      }
+    }
+
+    function DisplayCacheProgress() {
+      setMsg("Cài đặt Cache thành công ✔", "ok");
+      setTimeout(function () {
+        setMsg("Hãy đóng và mở lại trình duyệt...", "ok");
+      }, 1500);
+    }
+
+    var ac = window.applicationCache;
+    if (!ac) {
+      setMsg("Trình duyệt không hỗ trợ Cache ngoại tuyến", "error");
+    } else {
+      ac.addEventListener("progress", DLProgress, false);
+      ac.oncached = function () { DisplayCacheProgress(); };
+      ac.onupdateready = function () {
+        try { ac.swapCache(); } catch (e) { }
+        DisplayCacheProgress();
+      };
+      ac.onnoupdate = function () {
+        setMsg("Cache đã sẵn sàng ✔", "ok");
+        setTimeout(function () {
+          window.location.replace("index.html");
+        }, 800);
+      };
+      ac.onobsolete = function () {
+        setMsg("Cache đã cũ - Hãy xóa dữ liệu duyệt web và tải lại...", "error");
+      };
+      ac.onerror = function () {
+        setMsg("Lỗi cài đặt Cache! - Hãy xóa dữ liệu và mở lại trình duyệt...", "error");
+      };
+    }
+  </script>
+</body>
+
+</html>
